@@ -1,0 +1,162 @@
+<!-- OFFCANVAS CART -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight" aria-labelledby="offcanvasRightLabel">
+  <div class="cart-haeder offcanvas-header">
+    <h5 class="offcanvas-title" id="offcanvasRightLabel">Your Cart</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+
+  <div class="cart-body offcanvas-body">
+    <!-- Cart items will be rendered here -->
+  </div>
+
+  <!-- CART FOOTER -->
+  <footer id="cart-footer" class="cart-footer p-3 border-top">
+    <div class="mb-2 d-flex justify-content-between">
+      <span class="text-muted">Subtotal</span>
+      <span class="fw-bold" id="subtotal">₹0.00</span>
+    </div>
+
+    <div class="mb-2 d-flex justify-content-between">
+      <span class="text-muted">
+        Discounts Applied <a href="#" class="small text-decoration-underline">See details</a>
+      </span>
+      <span class="text-danger fw-bold" id="discount">-₹0.00</span>
+    </div>
+
+    <div class="mb-3 d-flex justify-content-between">
+      <span class="fw-bold">Total</span>
+      <span class="fw-bold fs-5" id="total">₹0.00</span>
+    </div>
+
+    <button id="checkoutBtn" class="btn w-100 checkout-btn text-white fw-bold py-2" style="background-color:#ff4d3b;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Google_Pay_%28GPay%29_Logo_%282020%29.svg/120px-Google_Pay_%28GPay%29_Logo_%282020%29.svg.png"
+        style="height:20px;" class="me-1">
+      Checkout
+    </button>
+  </footer>
+</div>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000/api";
+const USER = JSON.parse(localStorage.getItem("user_detail"));
+
+async function loadCart() {
+  const res = await fetch(`${API_BASE}/cart/?user_id=${USER.id}`);
+  const items = await res.json();
+
+  const cartBody = document.querySelector(".cart-body");
+  cartBody.innerHTML = "";
+  let subtotal = 0;
+
+  if (items.length === 0) {
+    cartBody.innerHTML = "<h6 class='text-center text-muted'>Cart Empty</h6>";
+    document.getElementById("subtotal").textContent = "₹0.00";
+    document.getElementById("total").textContent = "₹0.00";
+    return;
+  }
+
+  items.forEach(item => {
+    subtotal += item.quantity * parseFloat(item.product.price);
+
+    const cartItem = document.createElement("div");
+    cartItem.classList.add("cart-item", "d-flex", "align-items-center", "justify-content-between", "mb-3");
+
+    cartItem.innerHTML = `
+      <div class="d-flex align-items-center">
+        <img src="${item.product.image}" alt="${item.product.name}" class="rounded me-2" style="width:60px; height:60px; object-fit:cover;">
+        <div>
+          <h6 class="mb-1">${item.product.name}</h6>
+          <span class="fw-bold">₹${(item.quantity * item.product.price).toLocaleString()}</span>
+        </div>
+      </div>
+      <div class="d-flex flex-column align-items-end">
+        <button class="btn btn-sm btn-outline-danger mb-2 delete-btn" data-id="${item.id}">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+        <div class="d-flex align-items-center border rounded px-2">
+          <button class="btn btn-sm px-2 minus-btn" data-id="${item.id}">-</button>
+          <span class="mx-2 qty">${item.quantity}</span>
+          <button class="btn btn-sm px-2 plus-btn" data-id="${item.id}">+</button>
+        </div>
+      </div>
+    `;
+
+    cartBody.appendChild(cartItem);
+  });
+
+  document.getElementById("subtotal").textContent = "₹" + subtotal.toLocaleString();
+  document.getElementById("discount").textContent = "-₹0.00";
+  document.getElementById("total").textContent = "₹" + subtotal.toLocaleString();
+}
+
+// Delete item
+document.addEventListener("click", async (e) => {
+  if (e.target.closest(".delete-btn")) {
+    const id = e.target.closest(".delete-btn").dataset.id;
+    await fetch(`${API_BASE}/cart/${id}/`, { method: "DELETE" });
+    await loadCart();
+  }
+});
+
+// Quantity +/- update
+document.addEventListener("click", async (e) => {
+  if (e.target.classList.contains("plus-btn") || e.target.classList.contains("minus-btn")) {
+    const id = e.target.dataset.id;
+    const qtySpan = e.target.closest("div").querySelector(".qty");
+    let qty = parseInt(qtySpan.textContent);
+
+    if (e.target.classList.contains("plus-btn")) qty++;
+    if (e.target.classList.contains("minus-btn") && qty > 1) qty--;
+
+    await fetch(`${API_BASE}/cart/${id}/`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ quantity: qty })
+    });
+
+    await loadCart();
+  }
+});
+
+
+document.getElementById("checkoutBtn").addEventListener("click", async () => {
+  const res = await fetch(`${API_BASE}/cart/?user_id=${USER.id}`);
+  const cartItems = await res.json();
+
+  if (cartItems.length === 0) {
+    alert("Cart is empty!");
+    return;
+  }
+
+  const orderItems = cartItems.map(item => ({
+    product_id: item.product.id,
+    quantity: item.quantity,
+    price: item.product.price
+  }));
+
+  const orderRes = await fetch(`${API_BASE}/orders/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      user: USER.id,
+      items: orderItems,
+      total_price: 0  // backend will calculate
+    })
+  });
+
+  if (orderRes.ok) {
+    alert("Order placed successfully!");
+    // Clear cart after checkout
+    for (let item of cartItems) {
+      await fetch(`${API_BASE}/cart/${item.id}/`, { method: "DELETE" });
+    }
+    await loadCart();
+  } else {
+    console.error(await orderRes.json());
+  }
+});
+
+// Initial load
+document.addEventListener("DOMContentLoaded", loadCart);
+</script>
+

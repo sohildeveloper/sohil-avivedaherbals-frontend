@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    @@include("./partials/head.html")
+
+    
+  </head>
+  <body>
+    @@include("./partials/navbar.html")
+ <section class="my-orders container py-4">
+  <h3 class="mb-4">My Orders</h3>
+
+  <!-- ORDER CARD -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <!-- ORDER HEADER -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h6 class="mb-1">Order ID: <span class="text-muted">#ORD12345</span></h6>
+          <small class="text-muted">Placed on: 10 Sept 2025</small>
+        </div>
+        <span class="badge bg-success">Paid</span>
+      </div>
+
+      <!-- PRODUCT DETAILS -->
+      <div class="d-flex align-items-center mb-3">
+        <img src="./assests/images/product-1.png" alt="Product" class="rounded me-3"
+          style="width:80px; height:80px; object-fit:cover;">
+        <div>
+          <h6 class="mb-1">Monsoon Hair Care Kit</h6>
+          <p class="mb-1 text-muted">350ml + 60cap</p>
+          <p class="mb-0 fw-bold">₹2,999 <span class="text-muted text-decoration-line-through">₹3,599</span></p>
+        </div>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="text-end">
+        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#shipping1">
+          View Shipping Status
+        </button>
+        <button class="btn btn-outline-secondary btn-sm">Invoice</button>
+      </div>
+
+      <!-- COLLAPSIBLE SHIPPING TRACKER -->
+      <div class="collapse mt-4" id="shipping1">
+        <div class="shipping-tracker">
+          <div class="step completed">
+            <div class="circle">✓</div>
+            <p>Order Placed</p>
+          </div>
+          <div class="step completed">
+            <div class="circle">✓</div>
+            <p>Shipped</p>
+          </div>
+          <div class="step active">
+            <div class="circle"></div>
+            <p>Out for Delivery</p>
+          </div>
+          <div class="step">
+            <div class="circle"></div>
+            <p>Delivered</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+    .my-orders{
+        margin-top: 120px;
+    }
+
+  .shipping-tracker {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0;
+    position: relative;
+  }
+
+  .shipping-tracker::before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background-color: #e0e0e0;
+    z-index: 1;
+  }
+
+  .shipping-tracker .step {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    flex: 1;
+  }
+
+  .shipping-tracker .circle {
+    width: 30px;
+    height: 30px;
+    background: #e0e0e0;
+    border-radius: 50%;
+    margin: 0 auto 5px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    transition: all 0.3s ease;
+  }
+
+  .shipping-tracker .completed .circle {
+    background-color: #4caf50;
+  }
+
+  .shipping-tracker .active .circle {
+    background-color: #ff9800;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 3px #ff9800;
+  }
+
+  .shipping-tracker p {
+    font-size: 0.8rem;
+    margin: 0;
+  }
+</style>
+
+
+
+
+
+
+
+
+
+   @@include("./partials/footer.html")
+   @@include("./partials/script.html")
+    <script>
+    
+  </script>
+
+
+  </body>
+</html>

@@ -1,0 +1,93 @@
+<!-- Top Offer Bar -->
+<div class="offer-bar">
+  <marquee behavior="scroll" direction="left" scrollamount="6">
+    <span class="offer-item">🌟 Free Shipping on Medicine Orders ₹500+ for All!</span>
+    <span class="divider"> | </span>
+    <span class="offer-item">🆕 Free Shipping on ₹500+ Orders for New Customers!</span>
+    <span class="divider"> | </span>
+    <span class="offer-item">🚚 Free Shipping on All Orders Above ₹500!</span>
+  </marquee>
+</div>
+
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <!-- Logo -->
+    <a class="navbar-brand d-flex align-items-center" href="/">
+      <span>
+      <img src="../assests/images/logo/avi-veda-logo.png" alt="Avi Veda Herbals Logo"> 
+      </span>
+    </a>
+
+
+ 
+
+
+    <!-- Mobile Toggle -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Links -->
+    <div class="collapse navbar-collapse" id="mainNavbar">
+   
+
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <li class="nav-item">   <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search here...">
+     <!-- <p id="noResult" class="no-result" style="display:none;">No results found</p> -->
+  </div></li>
+        <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="../about-us.html">About Us</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Shop Now</a></li>
+        <li class="nav-item"><a class="nav-link" href="../contact-us.html">Contact Us</a></li>
+      <li class="nav-item dropdown">
+        <a href="#" class="nav-link login-btn dropdown-toggle" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="fa-solid fa-user"></i>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown" id="userMenu">
+          <li><h6 class="dropdown-header" id="userGreeting">Hello, User</h6></li>
+          <li><a class="dropdown-item" href="../my-account.html">My Account</a></li>
+          <li><a class="dropdown-item" href="../my-order.html">My Orders</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li id="authLink"><a class="dropdown-item" href="../sign-up.html">Sign UP</a></li>
+        </ul>
+      </li>
+        <li><a href="#" class="nav-link cart-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasRight" aria-controls="offcanvasRight"><i class="fa-solid fa-cart-plus"></i></a></li>
+      </ul>
+
+      <!-- Button -->
+       <div class="login-cart">
+     
+       
+       </div>
+    </div>
+  </div>
+</nav>
+
+
+    @@include("./cart-offcanvas.html")
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const user = JSON.parse(localStorage.getItem("user_detail"));
+    const authLink = document.getElementById("authLink");
+    const userGreeting = document.getElementById("userGreeting");
+
+    if (user) {
+      // Show user's name if available
+      userGreeting.textContent = "Hello, " + (user.name || "User");
+
+      // Replace "Sign Up" with "Logout"
+      authLink.innerHTML = '<a class="dropdown-item" href="#" id="logoutBtn">Logout</a>';
+
+      // Logout functionality
+      document.getElementById("logoutBtn").addEventListener("click", function (e) {
+        e.preventDefault();
+        localStorage.removeItem("user_detail");
+        window.location.href = "../index.html"; // redirect after logout
+      });
+    }
+  });
+</script>
+
